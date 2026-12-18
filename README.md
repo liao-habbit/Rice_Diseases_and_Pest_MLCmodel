@@ -1,1 +1,1 @@
-# Rice_Diseases_and_pPest_MLCmodel
+# Rice_Diseases_and_Pest_MLCmodel
