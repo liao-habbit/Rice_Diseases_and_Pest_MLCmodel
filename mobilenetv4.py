@@ -1,0 +1,95 @@
+from function_library import *
+import numpy as np
+import optuna
+from shintai import train_dataset, valid_dataset, test_dataset, pos_weight
+from sklearn.metrics import f1_score
+import timm
+import torch
+import torch.nn as nn
+from torch.utils.data import DataLoader
+
+max_epochs = 50
+patience = 10
+
+def objective(trial, train_dataset, valid_dataset):
+    # 要搜尋的超參數
+    lr = trial.suggest_float("lr", 1e-6, 1e-1, log = True)
+    weight_decay = trial.suggest_float("weight_decay", 1e-5, 1e-1, log = True)
+    batch_size = trial.suggest_categorical("batch_size", [8, 16, 32, 64])
+
+    # 輸入資料與分類器
+    train_loader = DataLoader(dataset = train_dataset, batch_size = batch_size, shuffle = True)
+    valid_loader = DataLoader(dataset = valid_dataset, batch_size = batch_size, shuffle = False)
+    model = timm.create_model("mobilenetv4_conv_medium.e500_r224_in1k", pretrained = True, num_classes = 13)
+    model = model.to(device)
+
+    # 僅調整分類器的參數 
+    for param in model.parameters():
+        param.requires_grad = False
+    for part in (model.conv_head, model.norm_head, model.classifier):
+        for p in part.parameters():
+            p.requires_grad = True
+    trainable_params = [p for p in model.parameters() if p.requires_grad]
+    # 建立優化器
+    optimizer = torch.optim.AdamW(trainable_params, lr = lr, weight_decay = weight_decay)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode = "max", factor = 0.5, patience = 5)
+    criterion = nn.BCEWithLogitsLoss(pos_weight = pos_weight.to(device))
+    best_f1 = -1
+    best_epoch, no_improve = 0, 0
+    completed_trials = trial.study.get_trials(deepcopy = False, states = (optuna.trial.TrialState.COMPLETE, ))
+    current_best_f1 = max((t.value for t in completed_trials if t.value is not None), default = -1)
+    
+    for epoch in range(max_epochs):
+        model, train_loss = train_one_epoch_mobilenet_classifier(model, train_loader, criterion = criterion, optimizer = optimizer)
+        model, valid_loss, all_preds, all_labels = validate_one_epoch(model, valid_loader = valid_loader, criterion = criterion)
+        valid_f1 = f1_score(all_labels, all_preds, average = "macro", zero_division =  np.nan)
+        scheduler.step(valid_f1)
+        current_lr = optimizer.param_groups[0]["lr"]
+        trial.report(valid_f1, epoch)
+        if trial.should_prune(): raise optuna.TrialPruned()
+        if valid_f1 > best_f1:
+            best_f1, best_epoch = valid_f1, epoch + 1
+            no_improve = 0
+            if valid_f1 > current_best_f1:
+                torch.save(model.state_dict(), rf"weight\{trial.study.study_name}_best_trial.pth")
+                current_best_f1 = valid_f1
+        else:
+            no_improve +=  1
+        print(
+            f"Trial {trial.number} "
+            f"Epoch [{epoch+1}/{max_epochs}] "
+            f"Train Loss: {train_loss:.4f} "
+            f"Valid Loss: {valid_loss:.4f} "
+            f"Macro-F1: {valid_f1:.4f} "
+            f"LR: {current_lr:.2e}"
+        )
+        if no_improve >=  patience:
+            break
+    trial.set_user_attr("best_epoch", best_epoch)
+    return best_f1
+
+def main():
+    study = optuna.create_study(
+        direction = "maximize", 
+        sampler = optuna.samplers.GPSampler(seed = 42), 
+        study_name = "mobilenetv4_study__finetune_classifier(20261211)", 
+        storage = "sqlite:///database/mobilenetv4_study2.db", 
+        pruner = optuna.pruners.MedianPruner(
+            n_startup_trials = 5, 
+            n_warmup_steps = 10
+        ), 
+        load_if_exists = True
+    )
+    study.optimize(lambda trial: objective(trial, train_dataset, valid_dataset), n_trials = 50)
+    print("Best Trial:")
+    print(f"Macro-F1: {study.best_value:.4f}")
+    print("Best Parameters:")
+    for key, value in study.best_params.items():
+        print(f"{key}: {value}")
+    print(f"Best Epoch: {study.best_trial.user_attrs['best_epoch']}")
+    model = test_result("mobilenetv4_conv_medium.e500_r224_in1k", rf"weight\{study.study_name}_best_trial.pth", pos_weight, test_dataset, study.best_params["batch_size"])
+    return model, study
+
+model, study = main()
+test_result("mobilenetv4_conv_medium.e500_r224_in1k", rf"weight\{study.study_name}_best_trial.pth", pos_weight, test_dataset, study.best_params["batch_size"])
+show_grad_cam_result("mobilenetv4_conv_medium.e500_r224_in1k",  rf"weight\{study.study_name}_best_trial.pth", test_dataset, num = 1)
