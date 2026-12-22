@@ -1,0 +1,8 @@
+# images
+*.jpg
+# parameters
+*.pth
+# database
+*.db
+# python 
+DINO_like_ConvNet.py
