@@ -52,7 +52,7 @@ Development of a Multi-Label Intelligent Interpretation Model for Rice Pest and 
         * 特寫： $(0.05, 0.10)$
         * 近照： $(0.02, 0.05)$
         * 遠照： $(0.01, 0.02)$
-    ![螢幕擷取畫面 (141)](https://hackmd.io/_uploads/ryg2tIDbXl.png)
+    ![螢幕擷取畫面 (141)]()
 
 * **執行程式碼所需要的依賴套件**：位於專案目錄的 [requirements.txt](https://github.com/liao-habbit/Rice_Diseases_and_Pest_MLCmodel/blob/main/requirements.txt)
     * 使用方式：
