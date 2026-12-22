@@ -32,7 +32,7 @@ Development of a Multi-Label Intelligent Interpretation Model for Rice Pest and 
 
     | 超參數 | 搜尋範圍 | 尺度 |
     | -------- | -------- | -------- |
-    | 區塊 | $[$False, True$]$ |  |
+    | 區塊 |  $[False, True]$  |  |
     | 學習率     | $[10^{-6}, 10^{-1}]$     | $\log$     |
     | 批次大小     | $[8, 16,32, 64]$     |      |
     | 正則化大小     | $[10^{-5}, 10^{-1}]$     |$\log$      |
@@ -49,12 +49,12 @@ Development of a Multi-Label Intelligent Interpretation Model for Rice Pest and 
     * 對照組：僅有影像轉換處理
     * 裁切背景：將影像轉換至 HSV 並使用 K-means 方法分割影像，設置 K = 2，選擇不含葉片的遮罩進行訓練
     * 多尺度：根據物件框面積與裁切面積的相對比例，設置三種區間對應特寫、近照與遠照。並從區間當中隨機選取比例，與原始資料集合併並進行訓練
-        * 特寫：$(0.05, 0.10)$
-        * 近照：$(0.02, 0.05)$
-        * 遠照：$(0.01, 0.02)$
+        * 特寫： $(0.05, 0.10)$
+        * 近照： $(0.02, 0.05)$
+        * 遠照： $(0.01, 0.02)$
     ![螢幕擷取畫面 (141)](https://hackmd.io/_uploads/ryg2tIDbXl.png)
 
-* **執行程式碼所需要的依賴套件**：位於專案目錄的 [requirements.txt]()
+* **執行程式碼所需要的依賴套件**：位於專案目錄的 [requirements.txt](https://github.com/liao-habbit/Rice_Diseases_and_Pest_MLCmodel/blob/main/requirements.txt)
     * 使用方式：
         ```
         git clone Rice_Diseases_and_Pest_MLCmodel.git
@@ -62,10 +62,11 @@ Development of a Multi-Label Intelligent Interpretation Model for Rice Pest and 
         python -m pip install -r requirements.txt
         ```
 * **評估模型辨識效能的指標**
-    * $\text{Precision}_i$：$\frac{TP_i}{TP_i+FP_i}, i = 1,2,...,n$，表示模型正確辨識的比率。
-    * $\text{Recall}_i$：$\frac{TP_i}{TP_i+FN_i}, i = 1,2,...,n$，表示病蟲害被模型辨認的比率。
-    * $\text{F1-Score}_i$：$\frac{2~\text{Precision}_i \cdot \text{Recall}_i}{\text{Precision}_i + \text{Recall}_i}$，為 $\text{Precision}_i$ 與 $\text{Recall}_i$ 的調和平均值。
-    * $\text{Macro-F1}$：$\frac{\sum^{n}_{i=1}{\text{F1-Score}_i}}{n}$， $n$ 為類別數，此指標用於平均所有類別的 F1-Score。
+    * $\text{Precision}_i$ ： $\frac{TP_i}{TP_i+FP_i}, i = 1,2,...,n$，表示模型正確辨識的比率。
+    * $\text{Recall}_i$ ： $\frac{TP_i}{TP_i+FN_i}, i = 1,2,...,n$，表示病蟲害被模型辨認的比率。
+    * $\text{F1-Score}_i$ ： $\frac{2~\text{Precision}_i \cdot \text{Recall}_i}{\text{Precision}_i + \text{Recall}_i}$，為 $\text{Precision}_i$ 與 $\text{Recall}_i$ 的調和平均值。
+    * $\text{Macro-F1}$ ： $\frac{\sum^{n}_{i=1}{\text{F1-Score}_i}}{n}$， $n$ 為類別數，此指標用於平均所有類別的 $\text{F1-Score}_i$ 。
+  
     所有指標的範圍皆落在 $[0,1]$ 之間，數值越接近 $1$ 表示模型的辨識效能越好。
 
 * **評估模型辨識效能的視覺化方法**
