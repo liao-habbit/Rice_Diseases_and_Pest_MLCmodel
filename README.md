@@ -14,7 +14,7 @@ Development of a Multi-Label Intelligent Interpretation Model for Rice Pest and 
     * 影像標註資料：於 [Roboflow](https://roboflow.com/) 平臺進行影像標註作業，使用 [Roboflow](https://roboflow.com/) 所提供的 [SAM](https://arxiv.org/pdf/2304.02643) 模型分割病蟲害的實際區域  
       ，再根據 [Roboflow](https://roboflow.com/) 所提供之輸出格式 [Multiclass Classification CSV](https://roboflow.com/formats/multiclass-classification-csv)  產生多標籤資料。
         * [影像標註資料集](https://universe.roboflow.com/tars-shintai-project-rice-diseases-and-pests/rice-diseases-pests)
-    * 影像標籤資訊：[class_mapping.xlsx](https://)
+    * 影像標籤資訊：[class_mapping.xlsx](https://github.com/liao-habbit/Rice_Diseases_and_Pest_MLCmodel/blob/main/class_mapping.xlsx)
 * **卷積神經網路**：
     * 論文：
         * [ConvNeXt V2: Co-designing and Scaling ConvNets with Masked Autoencoders](https://arxiv.org/abs/2301.00808) 
@@ -52,7 +52,8 @@ Development of a Multi-Label Intelligent Interpretation Model for Rice Pest and 
         * 特寫： $(0.05, 0.10)$
         * 近照： $(0.02, 0.05)$
         * 遠照： $(0.01, 0.02)$
-    ![螢幕擷取畫面 (141)](https://hackmd.io/_uploads/ryg2tIDbXl.png)
+      
+    ![螢幕擷取畫面 (141)](https://github.com/liao-habbit/Rice_Diseases_and_Pest_MLCmodel/blob/main/example/%E8%9E%A2%E5%B9%95%E6%93%B7%E5%8F%96%E7%95%AB%E9%9D%A2%20(141).png)
 
 * **執行程式碼所需要的依賴套件**：位於專案目錄的 [requirements.txt](https://github.com/liao-habbit/Rice_Diseases_and_Pest_MLCmodel/blob/main/requirements.txt)
     * 使用方式：
