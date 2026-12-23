@@ -153,8 +153,8 @@ def main():
     model = test_result_augmented("convnextv2_tiny.fcmae_ft_in22k_in1k", rf"weight\{study.study_name}_best_trial.pth", aug_pos_weight, test_dataset, study.best_params["batch_size"])
     return model, study
 
-model, study = main()
-test_result_augmented("convnextv2_tiny.fcmae_ft_in22k_in1k", rf"weight\{study.study_name}_best_trial.pth", aug_pos_weight, test_dataset, study.best_params["batch_size"])
-show_grad_cam_result_augmented("convnextv2_tiny.fcmae_ft_in22k_in1k",  rf"weight\{study.study_name}_best_trial.pth", test_dataset, num = 1)
+# model, study = main()
+# test_result_augmented("convnextv2_tiny.fcmae_ft_in22k_in1k", rf"weight\{study.study_name}_best_trial.pth", aug_pos_weight, test_dataset, study.best_params["batch_size"])
+# show_grad_cam_result_augmented("convnextv2_tiny.fcmae_ft_in22k_in1k",  rf"weight\{study.study_name}_best_trial.pth", test_dataset, num = 1)
 
 

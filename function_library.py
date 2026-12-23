@@ -113,7 +113,8 @@ def test(model, test_loader, criterion):
         all_labels, 
         all_preds, 
         target_names = [str(i) for i in range(1, 14)], 
-        zero_division = np.nan
+        zero_division = np.nan,
+        digits= 3
     )
     return print(report)
 

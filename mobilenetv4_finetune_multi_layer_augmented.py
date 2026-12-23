@@ -9,9 +9,7 @@ import timm
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
-from pytorch_grad_cam import GradCAM
-from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
-from pytorch_grad_cam.utils.image import show_cam_on_image
+
 
 max_epochs = 50
 patience = 10
