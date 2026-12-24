@@ -8,7 +8,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
-max_epochs = 50
+max_epochs = 1
 patience = 10
 
 def objective(trial, train_dataset, valid_dataset):
@@ -78,7 +78,7 @@ def main():
         ), 
         load_if_exists = True
     )
-    study.optimize(lambda trial: objective(trial, train_dataset, valid_dataset), n_trials = 100)
+    study.optimize(lambda trial: objective(trial, train_dataset, valid_dataset), n_trials = 1)
     print("Best Trial:")
     print(f"Macro-F1: {study.best_value:.4f}")
     print("Best Parameters:")
@@ -90,8 +90,7 @@ def main():
 
 
 # model, study = main()
-# study = optuna.load_study(study_name = "convnextV2_tiny_study_finetune_classifier(20261211)", 
-#                           storage = "sqlite:///Rice_Diseases_and_Pest_MLCmodel/database/convnextv2_study2.db")
+# study = optuna.load_study(study_name = "convnextV2_tiny_study_finetune_classifier(20261211)", storage = "sqlite:///database/convnextv2_study2.db")
 # test_result("convnextv2_tiny.fcmae_ft_in22k_in1k", rf"weight\{study.study_name}_best_trial.pth", pos_weight, test_dataset, study.best_params["batch_size"])
 # show_grad_cam_result("convnextv2_tiny.fcmae_ft_in22k_in1k",  rf"weight\{study.study_name}_best_trial.pth", test_dataset, num = 1)
 

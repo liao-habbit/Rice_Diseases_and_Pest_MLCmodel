@@ -99,6 +99,6 @@ def main():
 
 # model, study = main()
 # study = optuna.load_study(study_name = "convnextV2_tiny_study_finetune_part_of_conv_block(20261215)", 
-#                           storage = "sqlite:///Rice_Diseases_and_Pest_MLCmodel/database/convnextv2_study2.db")
+#                           storage = "sqlite:///database/convnextv2_study2.db")
 # test_result("convnextv2_tiny.fcmae_ft_in22k_in1k", rf"weight\{study.study_name}_best_trial.pth", pos_weight, test_dataset, study.best_params["batch_size"])
 # show_grad_cam_result("convnextv2_tiny.fcmae_ft_in22k_in1k",  rf"weight\{study.study_name}_best_trial.pth", test_dataset, num = 1)

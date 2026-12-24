@@ -1,6 +1,5 @@
 from function_library import *
 from PartialConv2d import *
-from Rice_Diseases_and_Pest_MLCmodel.convnextv2_finetune_multi_layer_augmented import test_result_augmented, show_grad_cam_result_augmented
 import numpy as np
 import optuna
 from shintai import augmented_train_dataset, valid_dataset, test_dataset, aug_pos_weight
@@ -99,9 +98,11 @@ def main():
     model = test_result_augmented("mobilenetv4_conv_medium.e500_r224_in1k", rf"weight\{study.study_name}_best_trial.pth", aug_pos_weight, test_dataset, study.best_params["batch_size"])
     return model, study
 
-model, study = main()
-test_result_augmented("mobilenetv4_conv_medium.e500_r224_in1k", rf"weight\{study.study_name}_best_trial.pth", aug_pos_weight, test_dataset, study.best_params["batch_size"])
-show_grad_cam_result_augmented("mobilenetv4_conv_medium.e500_r224_in1k",  rf"weight\{study.study_name}_best_trial.pth", test_dataset, num = 1)
+# model, study = main()
+# study = optuna.load_study(study_name = "mobilenetv4_conv_medium_study_finetune_part_of_conv_block_augmented(20261223)_best_trial", 
+#                           storage = "sqlite:///database/mobilenetv4_study2.db")
+# test_result_augmented("mobilenetv4_conv_medium.e500_r224_in1k", rf"weight\{study.study_name}_best_trial.pth", aug_pos_weight, test_dataset, study.best_params["batch_size"])
+# show_grad_cam_result_augmented("mobilenetv4_conv_medium.e500_r224_in1k",  rf"weight\{study.study_name}_best_trial.pth", test_dataset, num = 1)
 
 
 

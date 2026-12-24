@@ -91,8 +91,8 @@ def main():
     return model, study
 
 # model, study = main()
-# study = optuna.load_study(study_name = "mobilenetv4_study__finetune_classifier(20261211)", 
-#                           storage = "sqlite:///Rice_Diseases_and_Pest_MLCmodel/database/mobilenetv4_study2.db")
-# test_result("mobilenetv4_conv_medium.e500_r224_in1k", rf"weight\{study.study_name}_best_trial.pth", pos_weight, test_dataset, study.best_params["batch_size"])
-# show_grad_cam_result("mobilenetv4_conv_medium.e500_r224_in1k",  rf"weight\{study.study_name}_best_trial.pth", test_dataset, num = 1)
+study = optuna.load_study(study_name = "mobilenetv4_study__finetune_classifier(20261211)", 
+                          storage = "sqlite:///database/mobilenetv4_study2.db")
+test_result("mobilenetv4_conv_medium.e500_r224_in1k", rf"weight\{study.study_name}_best_trial.pth", pos_weight, test_dataset, study.best_params["batch_size"])
+show_grad_cam_result("mobilenetv4_conv_medium.e500_r224_in1k",  rf"weight\{study.study_name}_best_trial.pth", test_dataset, num = 1)
 

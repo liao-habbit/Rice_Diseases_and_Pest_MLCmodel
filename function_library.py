@@ -13,6 +13,7 @@ from sklearn.manifold import TSNE
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import normalize
 from shintai import test_dataset
+from PartialConv2d import *
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 def train_one_epoch(model, train_loader, criterion, optimizer):
@@ -130,6 +131,59 @@ def test_result(model_type, check_point_path, pos_weight, test_dataset, batch_si
     test(model, test_loader, criterion)
     return model
 
+def test_result_augmented(model_type, check_point_path, pos_weight, test_dataset, batch_size):
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model = build_model(model_type, pretrained=False, num_classes=13).to(device)   # 改這行
+    model.load_state_dict(torch.load(check_point_path, map_location = device, weights_only = True))
+    test_loader = DataLoader(test_dataset, batch_size = batch_size, shuffle = False)
+    criterion = nn.BCEWithLogitsLoss(pos_weight = pos_weight.to(device))
+    test(model, test_loader, criterion)
+    return model
+
+def show_grad_cam_result_augmented(model_type, check_point_path, test_dataset,  num):
+    plt.rcParams["font.sans-serif"] = ["Microsoft JhengHei"]
+    plt.rcParams["axes.unicode_minus"] = False
+    class_names = [
+        "褐飛蝨(危害狀)", "褐飛蝨(蟲體)", "白穗", "象鼻蟲", "象鼻蟲(蟲卵)",
+        "白葉枯病", "胡麻葉枯病", "葉稻熱病", "捲葉蟲(食痕)", "捲葉蟲(縱苞)",
+        "紋枯病", "白尖病", "稻心蠅"
+    ]
+    
+    model = build_model(model_type, pretrained=False, num_classes=13).to(device)  # 改這行
+    model.load_state_dict(torch.load(check_point_path, map_location=device, weights_only=True))
+    model.eval()
+    image, label = test_dataset[num]
+    positive_classes = torch.where(label == 1)[0].tolist()
+    if len(positive_classes) == 0:
+        print("No positive labels found.")
+        return
+    rgb_img = image.permute(1, 2, 0).cpu().numpy().astype(np.float32)
+    input_tensor = image.unsqueeze(0).to(device).requires_grad_(True)
+    outputs = model(input_tensor)
+    probs = torch.sigmoid(outputs)
+    preds = (probs >= 0.5).int()
+    predicted_classes = torch.where(preds[0].cpu() == 1)[0].tolist()
+    true_names = [class_names[i] for i in positive_classes]
+    pred_names = [class_names[i] for i in predicted_classes]
+    if model_type == "convnextv2_tiny.fcmae_ft_in22k_in1k":
+        targets_layer = [model.m.stages[3].blocks[-1]]     
+    elif model_type == "mobilenetv4_conv_medium.e500_r224_in1k":
+        targets_layer = [model.m.blocks[4][0]]
+    else:
+        pass
+    with GradCAM(model=model, target_layers=targets_layer) as cam:
+        for class_idx in positive_classes:
+            targets = [ClassifierOutputTarget(class_idx)]
+            grayscale_cam = cam(input_tensor=input_tensor, targets=targets)[0]
+            visualization = show_cam_on_image(rgb_img, grayscale_cam, use_rgb=True, image_weight=0.85)
+            plt.figure(figsize=(8, 8))
+            plt.imshow(visualization)
+            plt.title(
+                f"真實類別: {', '.join(true_names)}\n"
+                f"預測類別: {', '.join(pred_names) if pred_names else '無預測類別'}"
+            )
+            plt.axis("off")
+            plt.show()
 
 def show_grad_cam_result(model_type, check_point_path, test_dataset,  num):
     plt.rcParams["font.sans-serif"] = ["Microsoft JhengHei"]
@@ -292,50 +346,11 @@ def show_tsne_result(model_type, check_point_path, test_dataset,
 
         handles, names = axes[0].get_legend_handles_labels()
         fig.legend(handles, names, loc="lower center", ncol=9, markerscale=1.5)
-        fig.suptitle(f"convnextv2_tiny (block) | perplexity={p}", fontsize=16)
+        fig.suptitle(f"mobilenetv4 (linear-probe) | perplexity={p}", fontsize=16)
         plt.tight_layout(rect=[0, 0.06, 1, 0.96])
         plt.show()
 
 
-show_tsne_result("convnextv2_tiny.fcmae_ft_in22k_in1k", rf"weight\convnextV2_tiny_study_finetune_part_of_conv_block(20261215)_best_trial.pth", test_dataset)
-show_tsne_result("mobilenetv4_conv_medium.e500_r224_in1k", rf"weight\mobilenetv4_conv_medium_study_finetune_part_of_conv_block(20261217)_best_trial.pth", test_dataset)
+# show_tsne_result("convnextv2_tiny.fcmae_ft_in22k_in1k", rf"weight\convnextV2_tiny_study_finetune_classifier(20261211)_best_trial.pth", test_dataset)
+# show_tsne_result("mobilenetv4_conv_medium.e500_r224_in1k", rf"weight\mobilenetv4_study__finetune_classifier(20261211)_best_trial.pth", test_dataset)
 
-import numpy as np
-import pandas as pd
-import torch
-import timm
-import matplotlib.pyplot as plt
-
-@torch.no_grad()
-def multilabel_exact_match(model_type, check_point_path, test_dataset,
-                           threshold=0.5, batch_size=32):
-    model = timm.create_model(model_type, pretrained=False,
-                              num_classes=13).to(device)
-    model.load_state_dict(torch.load(check_point_path, map_location=device,
-                                     weights_only=True))
-    model.eval()
-
-    correct, total = 0, 0
-    for images, labels in DataLoader(test_dataset, batch_size=batch_size):
-        true = labels == 1
-        multi = true.sum(dim=1) >= 2      # 只挑多標籤
-        if not multi.any():
-            continue
-
-        probs = torch.sigmoid(model(images[multi].to(device))).cpu()
-        pred = probs >= threshold
-        correct += (pred == true[multi]).all(dim=1).sum().item()
-        total += multi.sum().item()
-
-    if total == 0:
-        print("測試集中沒有多標籤樣本")
-        return None
-
-    print(f"多標籤完全正確率: {correct}/{total} = {correct / total:.2%}")
-    return correct / total
-
-multilabel_exact_match(
-    "convnextv2_tiny.fcmae_ft_in22k_in1k",
-     rf"weight\convnextV2_tiny_study_finetune_part_of_conv_block(20261215)_best_trial.pth",
-    test_dataset,
-)
