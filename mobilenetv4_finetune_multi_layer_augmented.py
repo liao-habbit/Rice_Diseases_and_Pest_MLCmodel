@@ -32,6 +32,8 @@ def objective(trial, train_dataset, valid_dataset):
         trainable = trial.suggest_categorical(f"{n}",[False,True])
         for param in model.get_submodule(n).parameters():
             param.requires_grad = trainable
+    if trial.suggest_categorical("unfreeze_blocks4", [False, True]):
+        model.m.blocks[-1].requires_grad_(True)
     for part in (model.m.conv_head, model.m.norm_head, model.m.classifier):
         for p in part.parameters():
             p.requires_grad = True
@@ -79,7 +81,7 @@ def main():
     study = optuna.create_study(
         direction="maximize",
         sampler=optuna.samplers.GPSampler(seed=42),
-        study_name="test",
+        study_name="mobilenetv4_conv_medium_study_finetune_part_of_conv_block_augmented(20261223)_best_trial",
         storage="sqlite:///database/mobilenetv4_study2.db",
         pruner=optuna.pruners.MedianPruner(
             n_startup_trials=5,
@@ -87,7 +89,7 @@ def main():
          ),
          load_if_exists= True
     )
-    study.optimize(lambda trial: objective(trial, augmented_train_dataset, valid_dataset), n_trials=1)
+    study.optimize(lambda trial: objective(trial, augmented_train_dataset, valid_dataset), n_trials=50)
     print("Best Trial:")
     print(f"Macro-F1: {study.best_value:.4f}")
     print("Best Parameters:")
