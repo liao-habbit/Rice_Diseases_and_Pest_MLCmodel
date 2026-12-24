@@ -134,6 +134,15 @@
 
 多尺度之影像增強處理對於辨識效能的提升影響較小並且在 MobileNetV4 之微調模型的辨識效能有明顯下降的趨勢。
 
-#### t-SNE 與 GradCAM 結果
+#### t-SNE 之結果
 
+![ConvNeXtV2 (block)](https://raw.githubusercontent.com/liao-habbit/Rice_Diseases_and_Pest_MLCmodel/main/example/ConvNeXt-tiny%20%28block%29%20tSNE%20results.png)
+
+圖一、ConvNeXtV2 (block) 的 tSNE 結果圖，上排左 1 為所有類別在特徵空間中的散佈情形，其餘圖片則為各個類別的散佈情形。多標籤的辨識結果會以綠色正方形、黃色三角形以及紅色叉叉分別對應完全正確、部分正確與完全錯誤。t-SNE 僅能根據各群之間是否不重疊，判斷模型所產生出的特徵向量具有區分不同類別的能力。 ConvNeXtV2 (block) 確實能區分部分類別，然而會將胡麻葉枯病、捲葉蟲(食痕)、捲葉蟲(縱苞) 以及白尖病歸類在不同類別。 t-SNE 無法根據群與群之間的距離評估多標籤的照片是否靠近特定的類別，可以比對葉稻熱病與捲葉蟲(食痕)的綠色正方形的具體位置。
+
+![ConvNeXtV2 (linear probing)](https://raw.githubusercontent.com/liao-habbit/Rice_Diseases_and_Pest_MLCmodel/main/example/ConvNeXt-tiny%20%28linear-probe%29%20tSNE%20results.png)
+
+![MobileNetV4 (block)](https://raw.githubusercontent.com/liao-habbit/Rice_Diseases_and_Pest_MLCmodel/main/example/MobileNetV4%20%28block%29%20tSNE%20results.png)
+
+![MobileNetV4 (linear probing)](https://raw.githubusercontent.com/liao-habbit/Rice_Diseases_and_Pest_MLCmodel/main/example/MobileNetV4%20%28linear-probe%29%20tSNE%20results.png)
 
